@@ -1,0 +1,44 @@
+/// <reference types="vitest/config" />
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { playwright } from '@vitest/browser-playwright';
+import path from 'path';
+import { defineConfig } from 'vite';
+
+const alias = {
+  '@': path.resolve(__dirname, './src'),
+};
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias,
+  },
+  test: {
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          include: ['api/**/*.{test,spec}.ts'],
+          environment: 'node',
+          setupFiles: ['setup.node.ts'],
+        },
+      },
+      {
+        test: {
+          include: ['src/**/*.{test,spec}.tsx'],
+          name: 'browser',
+          alias,
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+          },
+          setupFiles: ['setup.browser.ts'],
+        },
+      },
+    ],
+  },
+});
